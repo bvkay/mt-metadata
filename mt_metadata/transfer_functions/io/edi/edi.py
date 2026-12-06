@@ -1122,6 +1122,8 @@ class EDI:
         sm.location.elevation = self.elev
         sm.location.datum = self.Header.datum
         sm.location.declination.value = self.Header.declination.value
+        sm.location.declination.model = self.Header.declination.model
+        sm.location.declination.epoch = self.Header.declination.epoch
         sm.orientation.reference_frame = self.Header.coordinate_system.split()[0]
         if self.Header.loc is not None:
             sm.geographic_name = self.Header.loc

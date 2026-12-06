@@ -223,6 +223,35 @@ def _make_tf(with_tipper=False):
     return tf
 
 
+class TestDeclinationRoundTrip:
+    """Declination value, model and epoch survive an EDI write and read."""
+
+    def test_tf_round_trip(self, tmp_path):
+        fn = tmp_path / "dec01.edi"
+        _make_tf().write(fn=fn, file_type="edi")
+
+        lines = [ln.strip() for ln in fn.read_text().splitlines()]
+        assert "DECLINATION=-1.07" in lines
+
+        tf = TF(fn=fn)
+        tf.read()
+        dec = tf.station_metadata.location.declination
+        assert dec.value == -1.07
+        assert dec.model == "IGRF-13"
+        assert dec.epoch == "2023.5"
+
+    def test_station_metadata_carries_model_and_epoch(self, tmp_path):
+        fn = tmp_path / "dec01.edi"
+        _make_tf().write(fn=fn, file_type="edi")
+
+        edi = EDI(fn=fn)
+        assert edi.Header.declination.epoch == "2023.5"
+        dec = edi.station_metadata.location.declination
+        assert dec.value == -1.07
+        assert dec.model == "IGRF-13"
+        assert dec.epoch == "2023.5"
+
+
 class TestRotationAngleBlocks:
     """A TROT or TROT.EXP block that differs from ZROT is reported and ZROT
     is kept."""
